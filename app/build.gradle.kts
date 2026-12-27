@@ -24,3 +24,9 @@ dependencies {
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("com.google.android.material:material:1.12.0")
 }
+
+android {
+    androidResources {
+        ignoreAssetsPattern += ["*bundle*", "app.config"]
+    }
+}
