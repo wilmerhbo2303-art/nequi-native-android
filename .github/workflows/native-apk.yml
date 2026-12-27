@@ -1,11 +1,8 @@
 name: Build Native Android APK
-
 on:
   push:
-    branches:
-      - main
+    branches: [ main ]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,25 +12,20 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Configure SDK and wrapper
+      - name: Build APK
         run: |
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export ANDROID_SDK_ROOT=$ANDROID_HOME
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
           chmod +x ./gradlew
-          ./gradlew --version
-      - name: Assemble debug APK
-        run: |
-          export ANDROID_HOME=/usr/local/lib/android/sdk
-          export ANDROID_SDK_ROOT=$ANDROID_HOME
           ./gradlew assembleDebug --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
-      - name: Upload APK and log
+          find . -type f -iname "*.apk" -ls
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
           name: nequi-native-apk
           path: |
-            app/build/outputs/apk/debug/*.apk
+            **/*.apk
             build.log
-          if-no-files-found: ignore
+          if-no-files-found: warn
