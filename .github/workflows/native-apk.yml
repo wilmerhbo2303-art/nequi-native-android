@@ -12,10 +12,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
       - run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
           gradle assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
