@@ -12,19 +12,16 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - run: |
-          set -o pipefail
+      - name: Build APK
+        run: |
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export ANDROID_SDK_ROOT=$ANDROID_HOME
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
           chmod +x ./gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+          ./gradlew assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nequi-native-apk
-          path: |
-            **/*.apk
-            build.log
+          path: "**/*.apk"
           if-no-files-found: warn
