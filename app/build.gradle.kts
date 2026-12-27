@@ -3,10 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 android {
-    namespace = "com.nequi.nativeapp"
+    namespace = "com.nequi.nativeapp.v2"
     compileSdk = 34
     defaultConfig {
-        applicationId = "com.nequi.nativeapp"
+        applicationId = "com.nequi.nativeapp.v2"
         minSdk = 24
         targetSdk = 34
         versionCode = 1
