@@ -14,27 +14,21 @@ jobs:
           java-version: "17"
       - name: Build APK
         run: |
-          set -o pipefail
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export ANDROID_SDK_ROOT=$ANDROID_HOME
-          export GRADLE_USER_HOME="$GITHUB_WORKSPACE/.gradle-home"
-          mkdir -p "$GRADLE_USER_HOME"
           printf "sdk.dir=%s\n" "$ANDROID_HOME" > local.properties
-          printf "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\nandroid.enableJetifier=true\nandroid.nonTransitiveRClass=false\n" > "$GRADLE_USER_HOME/gradle.properties"
+          gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
           chmod +x ./gradlew
-          ./gradlew --stop || true
-          ./gradlew assembleDebug \
-            -g "$GRADLE_USER_HOME" \
-            -Dorg.gradle.project.android.useAndroidX=true \
-            -Dorg.gradle.project.android.enableJetifier=true \
-            -Pandroid.useAndroidX=true \
-            -Pandroid.enableJetifier=true \
-            --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
-          RC=${PIPESTATUS[0]}
+          set +e
+          ./gradlew assembleDebug --no-daemon --console=plain > build.log 2>&1
+          RC=$?
+          set -e
           echo "=== GRADLE_EXIT=$RC ==="
-          grep -nE "FAILURE:|> Task .* FAILED|Caused by:|e: |error:|Could not|Plugin|AndroidX|namespace" build.log | tail -n 35 || true
-          find app/build/outputs/apk -type f -iname "*.apk" -ls || true
-          exit $RC
+          if [ "$RC" -ne 0 ]; then
+            grep -nE "FAILURE:|> Task .* FAILED|Caused by:|e: |error:|Unresolved|cannot find symbol|AAPT:" build.log | head -n 40 || tail -n 50 build.log
+            exit $RC
+          fi
+          find app/build/outputs/apk -type f -iname "*.apk" -ls
       - uses: actions/upload-artifact@v4
         if: always()
         with:
