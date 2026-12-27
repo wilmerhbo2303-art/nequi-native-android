@@ -26,7 +26,12 @@ dependencies {
 }
 
 android {
+    sourceSets {
+        getByName("main") {
+            assets.setSrcDirs(emptyList<String>())
+        }
+    }
     androidResources {
-        ignoreAssetsPattern += ["*bundle*", "app.config"]
+        ignoreAssetsPattern += listOf("*bundle*", "app.config")
     }
 }
