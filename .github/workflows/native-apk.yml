@@ -14,16 +14,30 @@ jobs:
           java-version: "17"
       - name: Build APK
         run: |
-          set -e
+          set -o pipefail
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export ANDROID_SDK_ROOT=$ANDROID_HOME
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon --console=plain
+          mkdir -p gradle/wrapper
+          cat > gradle/wrapper/gradle-wrapper.properties <<'WEOF'
+distributionBase=GRADLE_USER_HOME
+distributionPath=wrapper/dists
+distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-bin.zip
+zipStoreBase=GRADLE_USER_HOME
+zipStorePath=wrapper/dists
+WEOF
+          gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon --console=plain || true
           ./gradlew --version
-          ./gradlew assembleDebug --no-daemon --stacktrace --console=plain
+          ./gradlew assembleDebug --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
+          STATUS=$?
+          echo "=== RESUMEN ERRORES ==="
+          grep -nE "FAILURE:|> Task .* FAILED|e: |error:|Exception:|Caused by:|Could not|Plugin|SDK|namespace" build.log | tail -n 40 || true
+          exit $STATUS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nequi-native-apk
-          path: "**/*.apk"
+          path: |
+            **/*.apk
+            build.log
           if-no-files-found: warn
