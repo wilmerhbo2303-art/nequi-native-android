@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.nequi.nativeapp.v2"
+    namespace = "com.nequi.nativeapp"
     compileSdk = 34
 
     defaultConfig {
