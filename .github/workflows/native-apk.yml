@@ -14,13 +14,18 @@ jobs:
           java-version: "17"
       - name: Build APK
         run: |
+          set -o pipefail
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export ANDROID_SDK_ROOT=$ANDROID_HOME
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
+          RC=${PIPESTATUS[0]}
+          echo "=== GRADLE_EXIT=$RC ==="
+          grep -nE "FAILURE:|> Task .* FAILED|Caused by:|e: |error:|Could not|Plugin|AndroidX|namespace" build.log | tail -n 35 || true
           find . -type f -iname "*.apk" -ls
+          exit $RC
       - uses: actions/upload-artifact@v4
         if: always()
         with:
