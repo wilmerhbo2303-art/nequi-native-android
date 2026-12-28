@@ -1,7 +1,0 @@
-/api/test/*   /.netlify/functions/api/:splat    200
-/api/admin/*  /.netlify/functions/admin/:splat  200
-/admin        /admin/index.html                 200
-/admin/       /admin/index.html                 200
-/panel-admin  /admin/index.html                 200
-/panel-admin/ /admin/index.html                 200
-/*            /index.html                       200
