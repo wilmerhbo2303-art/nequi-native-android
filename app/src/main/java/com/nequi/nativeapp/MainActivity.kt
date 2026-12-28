@@ -1,103 +1,87 @@
 package com.nequi.nativeapp
 
-import android.Manifest
-import android.annotation.SuppressLint
-import android.content.pm.PackageManager
-import android.graphics.Color
+import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Bundle
-import android.webkit.CookieManager
-import android.webkit.PermissionRequest
-import android.webkit.WebChromeClient
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import androidx.activity.OnBackPressedCallback
+import android.widget.Button
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
+import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var webView: WebView
-    private var pendingPermissionRequest: PermissionRequest? = null
-    private val startUrl = "https://satanapk.vercel.app/"
+    private lateinit var etPhone: EditText
+    private lateinit var etPin: EditText
+    private lateinit var tvStatus: TextView
 
-    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ApiClient.init(applicationContext)
         setContentView(R.layout.activity_main)
 
-        webView = findViewById(R.id.webView)
-        webView.setBackgroundColor(Color.parseColor("#200020"))
+        val ivLogo = findViewById<ImageView>(R.id.ivLogo)
+        try {
+            assets.open("logo.png").use { ivLogo.setImageBitmap(BitmapFactory.decodeStream(it)) }
+        } catch (_: Exception) {}
 
-        val cm = CookieManager.getInstance()
-        cm.setAcceptCookie(true)
-        cm.setAcceptThirdPartyCookies(webView, true)
+        etPhone = findViewById(R.id.etPhone)
+        etPin = findViewById(R.id.etPin)
+        tvStatus = findViewById(R.id.tvStatus)
 
-        webView.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            databaseEnabled = true
-            mediaPlaybackRequiresUserGesture = false
-            allowFileAccess = true
-            allowContentAccess = true
-            cacheMode = WebSettings.LOAD_DEFAULT
-            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-            setSupportZoom(false)
-            builtInZoomControls = false
-            displayZoomControls = false
+        val savedPhone = ApiClient.getSavedPhone()
+        if (savedPhone.isNotEmpty()) etPhone.setText(savedPhone)
+
+        findViewById<Button>(R.id.btnLogin).setOnClickListener {
+            doLogin(etPhone.text.toString().trim(), etPin.text.toString().trim())
         }
 
-        webView.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView?, url: String?) {
-                super.onPageFinished(view, url)
-                CookieManager.getInstance().flush()
+        findViewById<Button>(R.id.btnBiometric).setOnClickListener {
+            val phone = ApiClient.getSavedPhone()
+            val pin = ApiClient.getSavedPin()
+            if (phone.length != 10 || pin.length != 4) {
+                tvStatus.text = "Primero inicia sesión una vez con celular y clave"
+                return@setOnClickListener
             }
-        }
-
-        webView.webChromeClient = object : WebChromeClient() {
-            override fun onPermissionRequest(request: PermissionRequest?) {
-                if (request == null) return
-                runOnUiThread {
-                    if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA)
-                        == PackageManager.PERMISSION_GRANTED
-                    ) {
-                        request.grant(request.resources)
-                    } else {
-                        pendingPermissionRequest = request
-                        ActivityCompat.requestPermissions(
-                            this@MainActivity,
-                            arrayOf(Manifest.permission.CAMERA),
-                            101
-                        )
+            val prompt = BiometricPrompt(
+                this,
+                ContextCompat.getMainExecutor(this),
+                object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                        doLogin(phone, pin)
+                    }
+                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                        tvStatus.text = "Huella: $errString"
                     }
                 }
-            }
+            )
+            val info = BiometricPrompt.PromptInfo.Builder()
+                .setTitle("Entrar a Nequi")
+                .setSubtitle("Confirma tu huella")
+                .setNegativeButtonText("Cancelar")
+                .build()
+            prompt.authenticate(info)
         }
-
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (webView.canGoBack()) webView.goBack() else finish()
-            }
-        })
-
-        webView.loadUrl(startUrl)
     }
 
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 101) {
-            val req = pendingPermissionRequest
-            pendingPermissionRequest = null
-            if (req != null) {
-                if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    req.grant(req.resources)
-                } else {
-                    req.deny()
-                }
+    private fun doLogin(phone: String, pin: String) {
+        if (phone.length != 10 || pin.length != 4) {
+            tvStatus.text = "Ingresa 10 dígitos de celular y 4 de clave"
+            return
+        }
+        tvStatus.text = "Conectando..."
+        ApiClient.login(phone, pin) { res ->
+            runOnUiThread {
+                res.fold(
+                    onSuccess = {
+                        ApiClient.saveCredentials(phone, pin)
+                        tvStatus.text = ""
+                        startActivity(Intent(this, HomeActivity::class.java))
+                        finish()
+                    },
+                    onFailure = { tvStatus.text = it.message ?: "Error al iniciar sesión" }
+                )
             }
         }
     }
