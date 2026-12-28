@@ -15,8 +15,6 @@ import org.json.JSONObject
 class WebBridgeActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private val bridge = Bridge()
-    private var pendingCamRequest: PermissionRequest? = null
-    private val camPermLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> val req = pendingCamRequest; pendingCamRequest = null; if (req != null) { if (granted) req.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) else req.deny() } }
     private val channelId = "nequi_native_alerts_high"
     private val notifPermLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val js = "window.onNativeNotificationPermission && window.onNativeNotificationPermission($granted)"
