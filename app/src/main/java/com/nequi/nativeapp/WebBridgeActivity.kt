@@ -14,6 +14,7 @@ import org.json.JSONObject
 
 class WebBridgeActivity : AppCompatActivity() {
     private lateinit var webView: WebView
+    private val bridge = Bridge()
     private val channelId = "nequi_native_alerts"
     private val notifPermLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val js = "window.onNativeNotificationPermission && window.onNativeNotificationPermission($granted)"
