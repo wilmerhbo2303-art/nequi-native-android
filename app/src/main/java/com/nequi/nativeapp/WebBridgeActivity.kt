@@ -1,8 +1,4 @@
 package com.nequi.nativeapp
-import android.view.Gravity
-import android.widget.Button
-import android.widget.FrameLayout
-import android.widget.LinearLayout
 import android.annotation.SuppressLint
 import android.app.*
 import android.content.Intent
@@ -29,32 +25,7 @@ class WebBridgeActivity : AppCompatActivity() {
         createChannel()
         askNotificationPermissionIfNeeded(force = true)
         webView = WebView(this)
-        val root = FrameLayout(this)
-        root.addView(webView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(16, 16, 16, 16)
-        }
-        val bridge = Bridge()
-        val btnBio = Button(this).apply {
-            text = "Huella nativa"
-            setOnClickListener { bridge.requestBiometric() }
-        }
-        val btnNotif = Button(this).apply {
-            text = "Notif nativa"
-            setOnClickListener {
-                askNotificationPermissionIfNeeded(force = true)
-                bridge.notifyAlert("Nequi", "Alerta nativa activa")
-            }
-        }
-        bar.addView(btnBio)
-        bar.addView(btnNotif)
-        val barParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT).apply {
-            gravity = Gravity.BOTTOM or Gravity.END
-            setMargins(16, 16, 16, 24)
-        }
-        root.addView(bar, barParams)
-        setContentView(root)
+        setContentView(webView)
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
         webView.settings.apply {
@@ -82,6 +53,45 @@ class WebBridgeActivity : AppCompatActivity() {
         webView.loadUrl("https://satanapk.vercel.app")
     }
     inner class Bridge {
+        @JavascriptInterface
+        fun postMessage(raw: String) {
+            runOnUiThread {
+                try {
+                    val obj = JSONObject(raw)
+                    val type = obj.optString("type", "")
+                    val reqId = obj.optString("requestId", "")
+                    when (type) {
+                        "nequi:request-notification-permission" -> {
+                            val granted = askNotificationPermissionIfNeeded(force = true)
+                            val js = "(function(){var m=window.nativeNotificationPermissionRequests;var p=m&&m.get&&m.get(" +
+                                JSONObject.quote(reqId) + ");if(p){m.delete(" + JSONObject.quote(reqId) +
+                                ");clearTimeout(p.timeoutId);p.resolve(" + granted + ");}})();"
+                            webView.evaluateJavascript(js, null)
+                        }
+                        "nequi:show-transfer-notification" -> {
+                            val title = obj.optString("title", "Nequi").ifBlank { "Nequi" }
+                            val body = obj.optString("body", "").ifBlank {
+                                obj.optString("receiptPath", "")
+                            }
+                            if (body.isNotBlank()) {
+                                notifyAlert(title, body)
+                            }
+                        }
+                        else -> {
+                            if (type.contains("biometric", true) || type.contains("fingerprint", true)) {
+                                requestBiometric()
+                            } else {
+                                val title = obj.optString("title", "Nequi").ifBlank { "Nequi" }
+                                val body = obj.optString("body", obj.optString("message", ""))
+                                if (body.isNotBlank()) notifyAlert(title, body)
+                            }
+                        }
+                    }
+                } catch (_: Exception) {
+                    if (raw.isNotBlank()) notifyAlert("Nequi", raw)
+                }
+            }
+        }
         @JavascriptInterface fun isNativeApp(): Boolean = true
         @JavascriptInterface fun hasBiometric(): Boolean = biometricStatusCode() == BiometricManager.BIOMETRIC_SUCCESS
         @JavascriptInterface fun biometricStatus(): String = when (biometricStatusCode()) {
