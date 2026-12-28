@@ -137,7 +137,7 @@ class WebBridgeActivity : AppCompatActivity() {
     private fun biometricStatusCode(): Int = BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.BIOMETRIC_WEAK)
     private fun sendBiometricResult(ok: Boolean, reason: String) {
         val safe = JSONObject.quote(reason)
-        webView.post { webView.evaluateJavascript("window.onNativeBiometric && window.onNativeBiometric($ok, $safe)", null) }
+        webView.post { webView.evaluateJavascript("window.onNativeBiometric&&window.onNativeBiometric($ok,$safe);window.__onNativeBiometric&&window.__onNativeBiometric($ok);window.dispatchEvent(new CustomEvent('nequi:biometric-result',{detail:{ok:$ok,reason:$safe}}));", null) }
     }
     private fun askNotificationPermissionIfNeeded(force: Boolean = false) {
         if (Build.VERSION.SDK_INT < 33) return
