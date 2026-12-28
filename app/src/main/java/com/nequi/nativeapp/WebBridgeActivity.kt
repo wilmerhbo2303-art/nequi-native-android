@@ -42,7 +42,7 @@ class WebBridgeActivity : AppCompatActivity() {
                 return super.shouldInterceptRequest(view, request)
             }
             override fun onPageFinished(view: WebView?, url: String?) {
-                view?.evaluateJavascript("document.querySelector('meta[name=viewport]')?.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no');document.documentElement.style.touchAction='manipulation';window.isNativeWebView=true;window.hasBiometricBridge=true;window.NativeBridge=window.NativeBridge||window.AndroidBridge;window.AndroidBridge=window.AndroidBridge||window.NativeBridge;", null)
+                view?.evaluateJavascript("document.querySelector('meta[name=viewport]')?.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no');document.documentElement.style.touchAction='manipulation';window.isNativeWebView=true;window.isNativeWebView=true;window.hasBiometricBridge=true;window.requestNativeBiometric=function(){var b=window.NativeBridge||window.AndroidBridge;if(b&&b.requestBiometric){b.requestBiometric();return true;}return false;};window.NativeBridge=window.NativeBridge||window.AndroidBridge;window.AndroidBridge=window.AndroidBridge||window.NativeBridge;", null)
             }
         }
         webView.webChromeClient = object : WebChromeClient() {
