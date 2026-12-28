@@ -1,4 +1,8 @@
 package com.nequi.nativeapp
+import android.view.Gravity
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.annotation.SuppressLint
 import android.app.*
 import android.content.Intent
@@ -23,9 +27,34 @@ class WebBridgeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         createChannel()
-        askNotificationPermissionIfNeeded()
+        askNotificationPermissionIfNeeded(force = true)
         webView = WebView(this)
-        setContentView(webView)
+        val root = FrameLayout(this)
+        root.addView(webView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(16, 16, 16, 16)
+        }
+        val bridge = Bridge()
+        val btnBio = Button(this).apply {
+            text = "Huella nativa"
+            setOnClickListener { bridge.requestBiometric() }
+        }
+        val btnNotif = Button(this).apply {
+            text = "Notif nativa"
+            setOnClickListener {
+                askNotificationPermissionIfNeeded(force = true)
+                bridge.notifyAlert("Nequi", "Alerta nativa activa")
+            }
+        }
+        bar.addView(btnBio)
+        bar.addView(btnNotif)
+        val barParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT).apply {
+            gravity = Gravity.BOTTOM or Gravity.END
+            setMargins(16, 16, 16, 24)
+        }
+        root.addView(bar, barParams)
+        setContentView(root)
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
         webView.settings.apply {
@@ -34,12 +63,20 @@ class WebBridgeActivity : AppCompatActivity() {
             loadWithOverviewMode = true; useWideViewPort = true
         }
         webView.setOnTouchListener { v, ev -> if (ev.pointerCount > 1) true else { v.performClick(); false } }
-        val bridge = Bridge()
         webView.addJavascriptInterface(bridge, "NativeBridge")
         webView.addJavascriptInterface(bridge, "AndroidBridge")
         webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                return super.shouldInterceptRequest(view, request)
+            }
             override fun onPageFinished(view: WebView?, url: String?) {
-                view?.evaluateJavascript("document.querySelector('meta[name=viewport]')?.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no');document.documentElement.style.touchAction='manipulation';window.isNativeWebView=true;", null)
+                view?.evaluateJavascript("document.querySelector('meta[name=viewport]')?.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no');document.documentElement.style.touchAction='manipulation';window.isNativeWebView=true;window.hasBiometricBridge=true;window.NativeBridge=window.NativeBridge||window.AndroidBridge;window.AndroidBridge=window.AndroidBridge||window.NativeBridge;", null)
+            }
+        }
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(msg: ConsoleMessage?): Boolean {
+                android.util.Log.d("WebBridgeJS", "${msg?.message()} @${msg?.lineNumber()}")
+                return false
             }
         }
         webView.loadUrl("https://satanapk.vercel.app")
