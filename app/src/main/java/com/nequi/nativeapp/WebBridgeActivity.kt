@@ -128,9 +128,7 @@ class WebBridgeActivity : AppCompatActivity() {
         }
         @JavascriptInterface fun notifyAlert(title: String, body: String) {
             runOnUiThread {
-                if (!NotificationManagerCompat.from(this@WebBridgeActivity).areNotificationsEnabled()) {
-                    askNotificationPermissionIfNeeded(force = true); return@runOnUiThread
-                }
+                createChannel()
                 val openIntent = Intent(this@WebBridgeActivity, WebBridgeActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP }
                 val pi = PendingIntent.getActivity(this@WebBridgeActivity, 0, openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                 val n = NotificationCompat.Builder(this@WebBridgeActivity, channelId)
