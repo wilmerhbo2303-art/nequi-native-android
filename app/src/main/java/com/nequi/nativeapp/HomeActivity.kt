@@ -43,16 +43,30 @@ class HomeActivity : AppCompatActivity() {
         AssetLoader.load(this, "orig/services.svg", ivTabServ)
         llContent.removeAllViews()
         if (tab == 1) { renderMovs(); return }
+        addBanners()
         addSection("Sugeridos Nequi", listOf("Paypal" to "orig/paypal.svg", "Tigo" to "orig/tigo.png", "Crédito" to "orig/ico_money.svg", "WOM" to "orig/wom.svg", "Bre-B" to "orig/bre_b.svg", "Bolsillos" to "orig/bolsillos.svg", "Colchón" to "orig/colchon.svg"))
         addSection("♡  Tus favoritos", listOf("Negocios" to "orig/ic_mi_negocio.svg", "Tigo" to "orig/tigo.png", "Tarjeta" to "orig/ic_disponible_new.svg", "Crédito" to "orig/ico_money.svg", "Bolsillos" to "orig/bolsillos.svg"))
     }
     private fun loadWallet() {
         ApiClient.getWallet { res -> runOnUiThread { res.fold(onSuccess = { raw -> try {
             val o = JSONObject(raw); val u = o.optJSONObject("user")
-            tvUserName.text = listOf(u?.optString("name", "") ?: "", u?.optString("firstName", "") ?: "", o.optString("name", "")).firstOrNull { it.isNotBlank() && !it.equals("Hola", true) } ?: "Usuario"
+            tvUserName.text = listOf(u?.optString("fullName", "") ?: "", u?.optString("firstName", "") ?: "", o.optString("name", "")).firstOrNull { it.isNotBlank() && !it.equals("Hola", true) } ?: "Usuario"
             balanceCents = when { o.has("availableCents") -> o.optLong("availableCents", 0L); o.has("balanceCents") -> o.optLong("balanceCents", 0L); u != null && u.has("balanceCents") -> u.optLong("balanceCents", 0L); else -> 0L }
             lastMovs = o.optJSONArray("movements") ?: JSONArray(); renderBalance(); if (currentTab == 1) selectTab(1)
         } catch (_: Exception) {} }, onFailure = {}) } }
+    }
+    private fun addBanners() {
+        val hs = HorizontalScrollView(this)
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(40,0,40,20) }
+        listOf(Triple("Tu iPhone ahora es tu tarjeta","Actualiza tu app y actívala","banners/ic_banner_info.png"),Triple("Organiza tu plata","En Nequi te ayudamos a lograrlo","banners/ic_banner_info.png"),Triple("Tu factura Movistar","Págala fácil y sin enredos","banners/movistar.png")).forEach { (ti,su,a) ->
+            val c = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setBackgroundResource(R.drawable.bg_banner_card); setPadding(36,28,32,28); layoutParams = LinearLayout.LayoutParams(780,-2).apply { marginEnd = 24 } }
+            val tx = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0,-2,1f) }
+            tx.addView(TextView(this).apply { text = ti; setTextColor(Color.parseColor("#200020")); textSize = 15f; setTypeface(null,Typeface.BOLD) })
+            tx.addView(TextView(this).apply { text = su; setTextColor(Color.parseColor("#4A3F55")); textSize = 12f })
+            val iv = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; layoutParams = LinearLayout.LayoutParams(150,150) }
+            AssetLoader.load(this,a,iv,null,150); c.addView(tx); c.addView(iv); row.addView(c)
+        }
+        hs.addView(row); llContent.addView(hs)
     }
     private fun addSection(title: String, items: List<Pair<String, String>>) {
         llContent.addView(TextView(this).apply { text = title; setTextColor(Color.parseColor("#200020")); textSize = 16f; setPadding(44, 20, 44, 14) })
