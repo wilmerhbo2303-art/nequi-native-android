@@ -15,7 +15,7 @@ import org.json.JSONObject
 class WebBridgeActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private val bridge = Bridge()
-    private val channelId = "nequi_native_alerts"
+    private val channelId = "nequi_native_alerts_high"
     private val notifPermLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val js = "window.onNativeNotificationPermission && window.onNativeNotificationPermission($granted)"
         webView.post { webView.evaluateJavascript(js, null) }
@@ -131,7 +131,8 @@ class WebBridgeActivity : AppCompatActivity() {
                 val pi = PendingIntent.getActivity(this@WebBridgeActivity, 0, openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                 val n = NotificationCompat.Builder(this@WebBridgeActivity, channelId)
                     .setSmallIcon(applicationInfo.icon).setContentTitle(title).setContentText(body)
-                    .setContentIntent(pi).setPriority(NotificationCompat.PRIORITY_DEFAULT).setAutoCancel(true).build()
+                    .setContentIntent(pi).setPriority(NotificationCompat.PRIORITY_HIGH).setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setAutoCancel(true).build()
                 NotificationManagerCompat.from(this@WebBridgeActivity).notify((System.currentTimeMillis() % 100000).toInt(), n)
             }
         }
@@ -149,7 +150,7 @@ class WebBridgeActivity : AppCompatActivity() {
     }
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
-            val ch = NotificationChannel(channelId, "Alertas Nequi", NotificationManager.IMPORTANCE_DEFAULT)
+            val ch = NotificationChannel(channelId, "Alertas Nequi", NotificationManager.IMPORTANCE_HIGH)
             getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
         }
     }
