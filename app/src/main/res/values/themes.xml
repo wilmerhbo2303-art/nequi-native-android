@@ -5,5 +5,6 @@
         <item name="colorPrimaryDark">#200020</item>
         <item name="android:statusBarColor">#200020</item>
         <item name="android:navigationBarColor">#FFFFFF</item>
+            <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>
