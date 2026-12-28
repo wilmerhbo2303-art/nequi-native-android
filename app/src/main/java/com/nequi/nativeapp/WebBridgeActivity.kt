@@ -57,7 +57,7 @@ class WebBridgeActivity : AppCompatActivity() {
         @JavascriptInterface fun requestNotificationPermission() { runOnUiThread { askNotificationPermissionIfNeeded(force = true) } }
         @JavascriptInterface fun requestBiometric() {
             runOnUiThread {
-                if (!hasBiometric()) { sendBiometricResult(false, biometricStatus()); return@runOnUiThread }
+                if (!hasBiometric()) { sendBiometricResult(false, biometricStatus()); return }
                 val prompt = BiometricPrompt(this@WebBridgeActivity, ContextCompat.getMainExecutor(this@WebBridgeActivity),
                     object : BiometricPrompt.AuthenticationCallback() {
                         override fun onAuthenticationSucceeded(r: BiometricPrompt.AuthenticationResult) = sendBiometricResult(true, "OK")
@@ -74,7 +74,7 @@ class WebBridgeActivity : AppCompatActivity() {
         @JavascriptInterface fun notifyAlert(title: String, body: String) {
             runOnUiThread {
                 if (!NotificationManagerCompat.from(this@WebBridgeActivity).areNotificationsEnabled()) {
-                    askNotificationPermissionIfNeeded(force = true); return@runOnUiThread
+                    askNotificationPermissionIfNeeded(force = true); return
                 }
                 val openIntent = Intent(this@WebBridgeActivity, WebBridgeActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP }
                 val pi = PendingIntent.getActivity(this@WebBridgeActivity, 0, openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
