@@ -1,0 +1,27 @@
+/* Send options screen only. Reference: 1080x2340 JPG (3x => 360x780 css); native status bar (top 103px native = 34css) excluded.
+   Measured in the 473x1024 preview (1.314 view px per css px), y relative to content top. Opaque white, no blur. */
+html body #nequi-send-layer[data-screen=options]{background:#fff!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#200020}
+html body #nequi-send-layer[data-screen=options] .ns-screen{background:#fff;padding-top:env(safe-area-inset-top)}
+/* back arrow: x 23-43css, centre y 21css */
+html body #nequi-send-layer[data-screen=options] .ns-back-row{height:46px;padding:4px 16px 0}
+html body #nequi-send-layer[data-screen=options] .ns-back svg{width:26px;height:26px}
+/* title: centre y 77css, ~24px, left 16css */
+html body #nequi-send-layer[data-screen=options] .ns-title{margin:16px 16px 16px;font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.2px}
+/* cards: x 17-343css, 64css tall, 9css gap, first top 108css, square corners */
+html body #nequi-send-layer[data-screen=options] .ns-cards{gap:9px;margin:0 17px}
+html body #nequi-send-layer[data-screen=options] .ns-option{height:64px;min-height:64px;border:1px solid #e7e4e8;border-radius:0;background:#fff;box-shadow:0 2px 5px rgba(32,0,32,.16);padding:0 23px 0 21px;align-items:center}
+html body #nequi-send-layer[data-screen=options] .ns-option-icon{width:28px;height:28px;margin-right:15px;flex:none}
+html body #nequi-send-layer[data-screen=options] .ns-option-icon svg,html body #nequi-send-layer[data-screen=options] .ns-option-icon img{width:22px;height:22px}
+html body #nequi-send-layer[data-screen=options] .ns-option-name{font-size:16px;line-height:22px;font-weight:400;color:#200020}
+html body #nequi-send-layer[data-screen=options] .ns-option-sub{font-size:14px;line-height:18px;font-weight:400;color:#6b6470}
+html body #nequi-send-layer[data-screen=options] .ns-chevron{width:18px;height:18px}
+/* frequent strip: fixed 148css, bottom anchored (title row 44, divider, boxes 47css at y658, names centre 715) */
+html body #nequi-send-layer[data-screen=options] .ns-frequent{margin-top:auto;height:148px;min-height:148px;padding:0 0 env(safe-area-inset-bottom);background:#fff;overflow:hidden}
+html body #nequi-send-layer[data-screen=options] .ns-frequent-title{height:44px;margin:0 24px;padding:0 6px;border-bottom:1px solid #e6e2e6;font-size:15px;font-weight:400;gap:9px}
+html body #nequi-send-layer[data-screen=options] .ns-frequent-title svg{width:20px;height:20px}
+html body #nequi-send-layer[data-screen=options] .ns-contact-list{gap:21px;padding:17px 24px 0 30px;min-height:104px}
+html body #nequi-send-layer[data-screen=options] .ns-contact{flex:0 0 47px;width:47px}
+html body #nequi-send-layer[data-screen=options] .ns-phone-icon{width:47px;height:47px;border:1.5px solid #200020;border-radius:10px;margin:0 auto 6px}
+html body #nequi-send-layer[data-screen=options] .ns-phone-icon svg{width:14px;height:22px}
+html body #nequi-send-layer[data-screen=options] .ns-contact-name{font-size:11px;line-height:14px;font-weight:400;text-transform:uppercase;overflow:visible;text-overflow:clip}
+html body #nequi-send-layer[data-screen=options] .ns-empty{margin:4px 0 0;font-size:13px;line-height:18px;min-height:50px}

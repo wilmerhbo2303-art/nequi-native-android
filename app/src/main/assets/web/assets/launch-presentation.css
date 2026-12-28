@@ -1,0 +1,269 @@
+html,
+body {
+  background: #200020;
+}
+
+#launch-presentation {
+  position: fixed;
+  z-index: 2147483647;
+  inset: 0;
+  overflow: hidden;
+  background: #200020;
+  pointer-events: auto;
+  animation: launch-background 6.5s linear both;
+}
+
+#launch-presentation.is-hidden {
+  display: none;
+}
+
+.launch-logo {
+  position: absolute;
+  top: 49.1%;
+  left: 50%;
+  width: min(196.667px, 50.04vw);
+  aspect-ratio: 295 / 112;
+  transform: translate(-100%, -50%);
+  animation: launch-logo-position 6.5s linear both;
+}
+
+.launch-logo img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  clip-path: inset(0 0 0 100%);
+  opacity: 0;
+  animation: launch-logo-reveal 6.5s linear both;
+}
+
+#launch-presentation::after {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: #40074c;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: launch-mark 6.5s linear both;
+}
+
+.launch-legal-vertical,
+.launch-fogafin {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  height: auto;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+  animation: launch-legal 6.5s linear both;
+}
+
+.launch-legal-vertical {
+  bottom: 1.72vh;
+  left: 0;
+  width: 7.29vw;
+}
+
+.launch-fogafin {
+  right: 3.2vw;
+  bottom: 1.72vh;
+  width: min(31vw, 122px);
+}
+
+@keyframes launch-background {
+  0%,
+  29.9% {
+    background: #200020;
+    animation-timing-function: steps(1, end);
+  }
+  30%,
+  49.9% {
+    background: #200020;
+    animation-timing-function: steps(1, end);
+  }
+  50%,
+  100% {
+    background: #fff;
+  }
+}
+
+@keyframes launch-logo-reveal {
+  0%,
+  49.9% {
+    clip-path: inset(0 0 0 100%);
+    opacity: 0;
+  }
+  50%,
+  56% {
+    clip-path: inset(0 0 0 100%);
+    opacity: 1;
+  }
+  57.7% {
+    clip-path: inset(0 0 0 88%);
+  }
+  61.5% {
+    clip-path: inset(0 0 0 76%);
+  }
+  65.4% {
+    clip-path: inset(0 0 0 36%);
+  }
+  69.2%,
+  88.4% {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+  92.3% {
+    clip-path: inset(0);
+    opacity: 0.25;
+  }
+  96.2% {
+    clip-path: inset(0);
+    opacity: 0.08;
+  }
+  100% {
+    clip-path: inset(0);
+    opacity: 0;
+  }
+}
+
+@keyframes launch-logo-position {
+  0%,
+  56% {
+    transform: translate(-100%, -50%) scale(1);
+  }
+  57.7% {
+    transform: translate(-96%, -50%) scale(1);
+  }
+  61.5% {
+    transform: translate(-98.2%, -50%) scale(1);
+  }
+  65.4% {
+    transform: translate(-94.7%, -50%) scale(1);
+  }
+  69.2% {
+    transform: translate(-68%, -50%) scale(1);
+  }
+  73.1% {
+    transform: translate(-63.6%, -50%) scale(1);
+  }
+  76.9% {
+    transform: translate(-58.5%, -50%) scale(1);
+  }
+  84.6%,
+  100% {
+    top: 49.1%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes launch-mark {
+  0%,
+  49.9% {
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+  }
+  50% {
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 14px;
+    opacity: 1;
+  }
+  53.8% {
+    top: 50%;
+    left: 50%;
+    width: 27px;
+    height: 25px;
+    opacity: 1;
+  }
+  57.7% {
+    top: 48.4%;
+    left: 49.75%;
+    width: 21px;
+    height: 18px;
+    opacity: 1;
+  }
+  61.5% {
+    top: 47.2%;
+    left: 49.7%;
+    width: 12px;
+    height: 11px;
+    opacity: 1;
+  }
+  65.4% {
+    top: 47.2%;
+    left: 45.2%;
+    width: 12px;
+    height: 11px;
+    opacity: 1;
+  }
+  69.2% {
+    top: 46.9%;
+    left: 19.8%;
+    width: 12px;
+    height: 11px;
+    opacity: 1;
+  }
+  70%,
+  100% {
+    top: 46.9%;
+    left: 19.8%;
+    width: 12px;
+    height: 11px;
+    opacity: 0;
+  }
+}
+
+@keyframes launch-legal {
+  0%,
+  49.9% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #launch-presentation,
+  .launch-logo,
+  .launch-logo img,
+  #launch-presentation::after,
+  .launch-legal-vertical,
+  .launch-fogafin {
+    animation-duration: 0.75s;
+  }
+}
+
+#launch-presentation::after {
+  background: #40074c;
+  border-radius: 3px;
+}
+.launch-legal-vertical,
+.launch-fogafin {
+  bottom: 3.12vh;
+}
+.launch-legal-vertical {
+  left: 5.56vw;
+  width: min(4.17vw, 15px);
+}
+.launch-fogafin {
+  right: 5.28vw;
+  width: min(28.33vw, 102px);
+}
+
+.nq-boot #nequi-loading-screen .nq-square-loader span { background: #40074c !important; }

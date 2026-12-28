@@ -1,0 +1,27 @@
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/service-worker.js
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+/assets/pwa-enhancements.js
+  Cache-Control: no-store
+
+/assets/reference-layout.css
+  Cache-Control: no-store
+
+/assets/app-entry.js
+  Cache-Control: no-store
+
+/assets/key-recipient-bank.mjs
+  Cache-Control: no-store
+
+/assets/qr-scan-bridge.js
+  Cache-Control: no-store
+
+/assets/send-options-reference.css
+  Cache-Control: no-store

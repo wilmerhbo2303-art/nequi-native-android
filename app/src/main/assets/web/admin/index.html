@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel de administración · Nequi Colombia</title>
+<style>
+:root{--bg:#f6f1f6;--card:#fff;--tx:#200020;--mu:#6b5b6b;--pk:#da0081;--ok:#0a8f4e;--bd:#e6dce6}
+@media(prefers-color-scheme:dark){:root{--bg:#160016;--card:#241024;--tx:#f5eaf5;--mu:#b9a5b9;--bd:#3a223a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding:16px;max-width:900px;margin-inline:auto}
+h1{font-size:19px;margin:6px 0 12px}h2{font-size:15px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;margin:3px 0 8px}
+label{font-size:12px;color:var(--mu)}
+button{border:0;border-radius:8px;padding:9px 12px;font:inherit;font-weight:600;background:var(--pk);color:#fff;cursor:pointer}
+button.s{background:transparent;color:var(--tx);border:1px solid var(--bd)}button.d{background:#c0262d}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);white-space:nowrap}.on{color:#c0262d;border-color:#c0262d}.off{color:var(--ok);border-color:var(--ok)}
+.mu{color:var(--mu);font-size:13px}code{font-size:15px;font-weight:700}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.platform-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}.platform-tab{background:transparent;color:var(--tx);border:1px solid var(--bd)}.platform-tab.active{background:var(--pk);border-color:var(--pk);color:#fff}.platform-count{font-size:12px;opacity:.85}
+#toast{position:fixed;left:12px;right:12px;bottom:14px;background:#200020;color:#fff;padding:12px;border-radius:10px;display:none;text-align:center;max-width:616px;margin:auto;z-index:9}
+.new{border:2px solid var(--ok)}[hidden]{display:none!important}
+.admin-app-head{margin:4px 0 18px}.admin-app-head h1{margin:0}.admin-eyebrow{margin:0 0 3px}
+.admin-screen{animation:admin-in .16s ease-out}.screen-heading{margin:14px 0}.screen-heading h2{font-size:21px;margin:0}.screen-heading p{margin:3px 0 0}
+.back-button{background:transparent;color:var(--tx);border:1px solid var(--bd);margin:4px 0 10px}
+.users-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;background:var(--card);color:var(--tx);border:1px solid var(--bd);margin:8px 0 14px}
+.users-entry-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#fbe4f2;color:var(--pk)}.users-entry-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.users-entry-copy{display:grid;gap:2px;flex:1}.users-entry-copy small{color:var(--mu);font-weight:400}.users-entry-arrow{font-size:24px;color:var(--mu)}
+.user-tools{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.user-stats{display:flex;gap:16px;flex-wrap:wrap;color:var(--mu);font-size:13px}
+.user-stats b{color:var(--tx);font-size:15px}.user-tools input{margin:0}
+.user-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;margin-top:12px}
+.user-card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;min-width:0}
+.user-card-head{display:flex;align-items:center;gap:10px}.user-avatar{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:#fbe4f2;color:var(--pk);font-weight:700;font-size:17px}
+.user-ident{min-width:0;flex:1}.user-ident strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.user-ident small{color:var(--mu)}
+.user-balance{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;padding-top:11px;border-top:1px solid var(--bd)}
+.user-balance small,.balance-metric small{display:block;color:var(--mu);font-size:12px}.user-balance strong{font-size:19px}
+.user-card-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.user-tag{border-radius:99px;padding:3px 8px;background:var(--bg);color:var(--mu);font-size:12px}
+.empty-users{grid-column:1/-1;text-align:center;padding:28px 14px;color:var(--mu)}
+.balance-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.balance-metric{padding:12px;border:1px solid var(--bd);border-radius:11px;background:var(--card)}.balance-metric strong{font-size:18px}
+.balance-help{margin:2px 0 12px;color:var(--mu);font-size:12px}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.detail-actions button{flex:1;min-width:140px}
+.detail-form{margin-top:10px}.detail-form .grid{margin-bottom:10px}.detail-form input{margin-bottom:0}
+.danger-action{margin-top:8px}
+@keyframes admin-in{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){body{padding:12px}.user-tools{grid-template-columns:1fr}.user-balance{align-items:flex-end}}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <h1>Acceso al panel de administración</h1>
+  <p id="st" class="mu"></p>
+  <div class="card"><label>Contraseña</label><input id="pw" type="password" autocomplete="current-password">
+  <button id="go" style="width:100%">Entrar</button></div>
+</div>
+
+<div id="panel" hidden>
+  <div class="top admin-app-head"><div><p class="mu admin-eyebrow">Nequi Colombia</p><h1>Panel de administración</h1></div><button class="s" id="out">Salir</button></div>
+  <section id="createScreen">
+  <div class="card"><h2>Crear usuario</h2>
+    <div class="grid"><div><label>Nombre</label><input id="cn" autocomplete="off"></div>
+    <div><label>Saldo inicial</label><input id="cb" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+    <div><label>Celular (10 dígitos)</label><input id="cp2" inputmode="numeric" maxlength="10" placeholder="vacío = automático" autocomplete="off"></div>
+    <div><label>PIN (4 dígitos)</label><input id="cn2" inputmode="numeric" maxlength="4" placeholder="vacío = automático" autocomplete="off"></div>
+    <div><label>Plataforma</label><select id="cplatform"><option value="iphone">iPhone</option><option value="android">Android</option></select></div></div>
+    <button id="cc" style="width:100%">Crear</button>
+    <button id="testCreate" class="s" style="width:100%;margin-top:8px">Crear usuario de prueba</button></div>
+  <div id="created"></div>
+  <button id="showUsers" class="users-entry" type="button"><span class="users-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7" r="4"/><path d="M22 20v-1.5a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="users-entry-copy"><b>Usuarios creados</b><small>Ver, editar y consultar el saldo disponible</small></span><span class="users-entry-arrow" aria-hidden="true">›</span></button>
+  <details class="card"><summary><b>Cambiar mi contraseña</b></summary>
+    <label>Contraseña actual</label><input id="pc" type="password" autocomplete="current-password">
+    <label>Nueva contraseña (mínimo 8)</label><input id="pn" type="password" autocomplete="new-password">
+    <button id="pg" style="width:100%">Guardar contraseña</button>
+  </details>
+  </section>
+  <section id="usersScreen" class="admin-screen" hidden>
+    <button class="back-button" type="button" data-admin-back="create">← Volver a crear usuarios</button>
+    <div class="screen-heading"><h2>Usuarios creados</h2><p class="mu">El saldo se actualiza al entrar y mientras esta pantalla está abierta.</p></div>
+    <div class="card user-tools"><div class="user-stats"><span><b id="usersTotal">0</b> usuarios</span><span>Saldo disponible total <b id="balanceTotal">$0</b></span></div><input id="q" placeholder="Buscar por nombre o celular…" autocomplete="off"></div>
+    <div class="platform-tabs" role="tablist" aria-label="Plataforma de las cuentas">
+      <button class="platform-tab" id="tabAndroid" type="button" role="tab" data-platform-tab="android" aria-selected="false">Android <span class="platform-count" id="androidCount"></span></button>
+      <button class="platform-tab active" id="tabIphone" type="button" role="tab" data-platform-tab="iphone" aria-selected="true">iPhone <span class="platform-count" id="iphoneCount"></span></button>
+    </div>
+    <div id="list" class="user-grid" aria-live="polite"></div>
+    <button class="s" id="refreshUsers" type="button" style="width:100%;margin-top:12px">Actualizar usuarios</button>
+  </section>
+  <section id="detailScreen" class="admin-screen" hidden>
+    <button class="back-button" type="button" data-admin-back="users">← Usuarios creados</button>
+    <div id="userDetail"></div>
+  </section>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=c=>"$"+(c/100).toLocaleString("es-CO",{maximumFractionDigits:2});
+const when=s=>s?new Date(s).toLocaleString("es-CO",{dateStyle:"short",timeStyle:"short"}):"nunca";
+let users=[];
+let activePlatform="iphone";
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
+async function api(m,p,b){
+  const r=await fetch("/api/admin"+p,{method:m,headers:{"content-type":"application/json"},body:b?JSON.stringify(b):undefined});
+  let d=null;try{d=await r.json()}catch{}
+  if(!r.ok){if(r.status===401&&p!=="/login")show(false);throw new Error(d?.error||"Error")}
+  return d}
+function show(ok){$("#login").hidden=ok;$("#panel").hidden=!ok}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}toast("Copiado")}
+const access=(u,pin)=>`Nequi Colombia · Acceso de cuenta\nNombre: ${u.name}\nCelular: ${u.phone}\nPIN: ${pin}\nSaldo disponible: ${money(u.balanceCents)}\nPremium: ${Number(u.premiumMonths)>0?`${u.premiumMonths} mes(es)`:"No tiene"}\nBOLD: ${Number(u.boldMonths)>0?`${u.boldMonths} mes(es)`:"No tiene"}\nSMS: ${Number(u.smsQuota)>0?u.smsQuota:"No tiene"}${u.isTestUser?"\nEsta cuenta de prueba se eliminará automáticamente en una hora.":""}`;
+function showCreated(u,title="Usuario creado"){
+  $("#created").innerHTML=`<div class="card new"><h2>✅ ${esc(title)}</h2>${esc(u.name)}<br>Plataforma: <b>${u.platform==="android"?"Android":"iPhone"}</b><br>Celular: <code>${u.phone}</code><br>PIN: <code>${u.pin}</code><br>Saldo: ${money(u.balanceCents)}${u.isTestUser?'<br><b>Se eliminará automáticamente en una hora.</b>':""}<div class="row"><button id="cp">Copiar acceso</button></div></div>`;
+  $("#cp").onclick=()=>copy(access(u,u.pin));
+}
+
+let selectedUser=null;
+const userPlatform=u=>u.storagePlatform||(u.platform==="android"?"android":"iphone");
+function showAdminScreen(name){
+  $("#createScreen").hidden=name!=="create";
+  $("#usersScreen").hidden=name!=="users";
+  $("#detailScreen").hidden=name!=="detail";
+}
+function render(){
+  const f=$("#q").value.trim().toLowerCase();
+  const normalized=users.map(u=>({...u,platform:userPlatform(u)}));
+  $("#androidCount").textContent=`(${normalized.filter(u=>u.platform==="android").length})`;
+  $("#iphoneCount").textContent=`(${normalized.filter(u=>u.platform==="iphone").length})`;
+  document.querySelectorAll("[data-platform-tab]").forEach(button=>{
+    const active=button.dataset.platformTab===activePlatform;
+    button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));
+  });
+  const visible=normalized.filter(u=>u.platform===activePlatform);
+  const rows=visible.filter(u=>!f||(u.name+" "+u.phone).toLowerCase().includes(f))
+    .sort((a,b)=>String(a.name).localeCompare(String(b.name),"es"));
+  $("#usersTotal").textContent=String(visible.length);
+  $("#balanceTotal").textContent=money(visible.reduce((sum,u)=>sum+Number(u.balanceCents||0),0));
+  $("#list").innerHTML=rows.map(u=>`
+  <article class="user-card" data-p="${esc(u.phone)}" data-platform="${esc(u.platform)}">
+    <div class="user-card-head"><span class="user-avatar" aria-hidden="true">${esc((u.name||"?").trim().slice(0,1).toUpperCase())}</span>
+      <div class="user-ident"><strong>${esc(u.name)}</strong><small>${u.phone} · ${u.platform==="android"?"Android":"iPhone"}</small></div>
+      <span class="badge ${u.bound?"on":"off"}">${u.bound?"Vinculado":"Libre"}</span></div>
+    <div class="user-balance"><div><small>Saldo disponible actual</small><strong>${money(u.balanceCents)}</strong></div><button class="s" type="button" data-a="edit">Ver y editar</button></div>
+    <div class="user-card-meta"><span class="user-tag">Colchón ${money(u.savingsCents||0)}</span><span class="user-tag">Último ingreso ${esc(when(u.lastLoginAt))}</span>${u.isTestUser?'<span class="user-tag">Cuenta de prueba</span>':""}</div>
+    ${u.duplicate?'<p class="mu" style="color:#a33"><b>Número duplicado:</b> revisar antes de iniciar sesión.</p>':""}
+  </article>`).join("")||'<div class="empty-users">No hay usuarios que coincidan con la búsqueda.</div>';
+}
+
+async function load(){users=await api("GET","/users");render()}
+function findUser(phone,platform){return users.find(u=>u.phone===phone&&userPlatform(u)===platform)}
+function renderUserDetail(){
+  const u=selectedUser;if(!u)return;
+  $("#userDetail").innerHTML=`
+    <div class="screen-heading"><h2>${esc(u.name)}</h2><p class="mu">Celular ${esc(u.phone)} · ${userPlatform(u)==="android"?"Android":"iPhone"} · ${u.bound?"Dispositivo vinculado":"Sin dispositivo"} · último ingreso ${esc(when(u.lastLoginAt))}</p></div>
+    <div class="balance-summary">
+      <div class="balance-metric"><small>Saldo disponible para enviar</small><strong>${money(u.balanceCents)}</strong></div>
+      <div class="balance-metric"><small>Saldo real de la cuenta</small><strong>${money(u.realBalanceCents??u.balanceCents)}</strong></div>
+      <div class="balance-metric"><small>Colchón</small><strong>${money(u.savingsCents||0)}</strong></div>
+    </div>
+    ${u.hasCustomBalanceDisplay?'<p class="balance-help">Esta cuenta tiene un límite de saldo personalizado.</p>':""}
+    ${u.isTestUser?`<div class="card"><b>Usuario de prueba</b><div class="mu">Se eliminará ${esc(when(u.testExpiresAt))}.</div></div>`:""}
+    <div class="detail-actions"><button class="s" type="button" data-detail-action="copy">Copiar acceso</button>${u.bound?'<button class="s" type="button" data-detail-action="release">Liberar dispositivo</button>':""}<button class="d danger-action" type="button" data-detail-action="delete">Eliminar usuario</button></div>
+    <div class="card"><div class="top"><b>Editar usuario</b><span class="mu">${esc(u.phone)}</span></div>
+      <div class="mu" style="margin:6px 0 10px">El saldo se consulta de nuevo al abrir esta ficha. Cambiarlo fija el saldo disponible al nuevo valor.</div>
+      <div class="mu">PIN: <code id="detailPin">••••</code> <button class="s" type="button" data-detail-action="pin">Ver</button></div>
+      <form id="editUserForm" class="detail-form">
+        <div class="grid">
+          <div><label>Nombre</label><input data-f="name" value="${esc(u.name)}" required></div>
+          <div><label>Saldo disponible actual</label><input data-f="balance" inputmode="decimal" value="${(Number(u.balanceCents||0)/100).toFixed(2)}"><small class="mu">Solo se guarda si cambias este valor.</small></div>
+          <div><label>Celular</label><input data-f="newPhone" inputmode="numeric" maxlength="10" value="${esc(u.phone)}"></div>
+          <div><label>Nuevo PIN (opcional)</label><input data-f="pin" inputmode="numeric" maxlength="4" placeholder="Deja vacío para conservarlo"></div>
+          <div><label>Plataforma</label><input value="${userPlatform(u)==="android"?"Android":"iPhone"}" disabled></div>
+        </div><button type="submit" style="width:100%">Guardar cambios</button>
+      </form>
+    </div>`;
+  $("#detailPin").dataset.value=u.pin||"";
+}
+async function openUserDetail(phone,platform){
+  try{await load();selectedUser=findUser(phone,platform);if(!selectedUser)throw new Error("No se encontró esa cuenta.");renderUserDetail();showAdminScreen("detail")}
+  catch(error){toast(error.message)}
+}
+$("#list").addEventListener("click",event=>{
+  const button=event.target.closest?.('[data-a="edit"]'),card=button?.closest("[data-p]");
+  if(card)void openUserDetail(card.dataset.p,card.dataset.platform);
+});
+$("#q").oninput=render;
+document.querySelectorAll("[data-platform-tab]").forEach(button=>button.addEventListener("click",()=>{
+  activePlatform=button.dataset.platformTab;$("#cplatform").value=activePlatform;render();
+}));
+$("#cplatform").onchange=()=>{activePlatform=$("#cplatform").value;render()};
+$("#showUsers").addEventListener("click",async()=>{showAdminScreen("users");try{await load()}catch(error){toast(error.message)}});
+$("#refreshUsers").addEventListener("click",()=>load().catch(error=>toast(error.message)));
+document.querySelectorAll("[data-admin-back]").forEach(button=>button.addEventListener("click",async()=>{
+  if(button.dataset.adminBack==="users"){showAdminScreen("users");try{await load()}catch(error){toast(error.message)}}
+  else showAdminScreen("create");
+}));
+$("#userDetail").addEventListener("click",async event=>{
+  const action=event.target.closest?.("[data-detail-action]")?.dataset.detailAction;
+  if(!action||!selectedUser)return;
+  const u=selectedUser,platform=userPlatform(u);
+  try{
+    if(action==="pin"){const pin=$("#detailPin"),visible=pin.textContent!=="••••";pin.textContent=visible?"••••":pin.dataset.value||"?";event.target.textContent=visible?"Ver":"Ocultar"}
+    else if(action==="copy")await copy(access(u,u.pin||"(sin PIN)"));
+    else if(action==="release"){if(!confirm(`¿Liberar el dispositivo de ${u.name}?`))return;await api("POST",`/users/${u.phone}/release?platform=${platform}`);toast("Dispositivo liberado");await load();selectedUser=findUser(u.phone,platform);renderUserDetail()}
+    else if(action==="delete"){if(!confirm(`¿Eliminar a ${u.name}? Esta acción no se puede deshacer.`))return;await api("DELETE",`/users/${u.phone}?platform=${platform}`);selectedUser=null;toast("Usuario eliminado");showAdminScreen("users");await load()}
+  }catch(error){toast(error.message)}
+});
+$("#userDetail").addEventListener("submit",async event=>{
+  const form=event.target.closest?.("#editUserForm");if(!form)return;
+  event.preventDefault();if(!selectedUser)return;
+  const u=selectedUser,platform=userPlatform(u),fields=Object.fromEntries([...form.querySelectorAll("[data-f]")].map(input=>[input.dataset.f,input.value.trim()])),data={};
+  if(fields.name!==u.name)data.name=fields.name;
+  if(fields.newPhone!==u.phone)data.newPhone=fields.newPhone;
+  if(fields.pin)data.pin=fields.pin;
+  const balanceCents=Math.round(Number(fields.balance.replace(",", "."))*100);
+  if(Number.isFinite(balanceCents)&&balanceCents!==Number(u.balanceCents))data.balance=fields.balance;
+  if(!Object.keys(data).length){toast("No hay cambios para guardar.");return}
+  try{const updated=await api("PATCH",`/users/${u.phone}?platform=${platform}`,data);await load();selectedUser=findUser(updated.phone,platform);renderUserDetail();toast("Cambios guardados")}
+  catch(error){toast(error.message)}
+});
+$("#go").addEventListener("click",()=>showAdminScreen("create"));
+$("#out").addEventListener("click",()=>showAdminScreen("create"));
+setInterval(()=>{if(!$("#panel").hidden&&!$("#usersScreen").hidden)load().catch(()=>{})},20000);
+document.querySelectorAll("[data-platform-tab]").forEach(button=>button.addEventListener("click",()=>{
+  activePlatform=button.dataset.platformTab;
+  $("#cplatform").value=activePlatform;
+  render();
+}));
+$("#cplatform").onchange=()=>{activePlatform=$("#cplatform").value;render()};
+$("#cc").onclick=async()=>{
+  try{const u=await api("POST","/users",{name:$("#cn").value,balance:$("#cb").value,phone:$("#cp2").value,pin:$("#cn2").value,platform:$("#cplatform").value});
+    showCreated(u);$("#cn").value=$("#cb").value=$("#cp2").value=$("#cn2").value="";await load()}catch(err){toast(err.message)}};
+$("#testCreate").onclick=async()=>{
+  const button=$("#testCreate");
+  button.disabled=true;button.textContent="Creando usuario…";
+  try{
+    const u=await api("POST","/users/test",{platform:$("#cplatform").value});
+    showCreated(u,"Usuario de prueba creado");
+    try{await load()}catch{toast("Usuario creado, pero no se pudo actualizar la lista")}
+  }catch(err){toast(err.message)}
+  finally{button.disabled=false;button.textContent="Crear usuario de prueba"}
+};
+$("#go").onclick=async()=>{try{await api("POST","/login",{password:$("#pw").value});$("#pw").value="";show(true);await load()}catch(err){toast(err.message)}};
+$("#pw").onkeydown=e=>{if(e.key==="Enter")$("#go").click()};
+$("#out").onclick=async()=>{await api("POST","/logout");show(false)};
+$("#pg").onclick=async()=>{try{await api("POST","/password",{current:$("#pc").value,next:$("#pn").value});$("#pc").value=$("#pn").value="";toast("Contraseña cambiada")}catch(err){toast(err.message)}};
+(async()=>{
+  try{
+    const r=await fetch("/api/admin/ping");const d=await r.json().catch(()=>null);
+    $("#st").textContent=r.ok&&d?.ok?"✅ Servidor listo":"⚠️ "+(d?.error||"El servidor respondió con un error");
+  }catch{$("#st").textContent="⚠️ No hay conexión con el servidor"}
+  try{users=await api("GET","/users");show(true);render()}catch{show(false)}
+})();
+</script>
+</body>
+</html>
