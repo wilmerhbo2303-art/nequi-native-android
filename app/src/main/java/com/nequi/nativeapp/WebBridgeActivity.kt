@@ -52,6 +52,7 @@ class WebBridgeActivity : AppCompatActivity() {
             }
         }
         webView.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: android.webkit.PermissionRequest?) { val r=request?:return; if(!r.resources.contains(android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE)){r.deny();return}; if(ContextCompat.checkSelfPermission(this@WebBridgeActivity,android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED){r.grant(arrayOf(android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE))}else{pendingCamRequest=r;camPermLauncher.launch(android.Manifest.permission.CAMERA)} }
             override fun onConsoleMessage(msg: ConsoleMessage?): Boolean {
                 android.util.Log.d("WebBridgeJS", "${msg?.message()} @${msg?.lineNumber()}")
                 return false
