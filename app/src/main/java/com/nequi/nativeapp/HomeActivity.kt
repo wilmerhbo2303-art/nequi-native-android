@@ -1,147 +1,101 @@
 package com.nequi.nativeapp
-
+import android.app.AlertDialog
 import android.content.Intent
-import android.graphics.Color
+import android.graphics.*
 import android.os.Bundle
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
+import android.view.Gravity
+import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
-import org.json.JSONArray
-import org.json.JSONObject
-
+import org.json.*
 class HomeActivity : AppCompatActivity() {
     private lateinit var tvUserName: TextView
     private lateinit var tvBalance: TextView
-    private lateinit var btnToggleBalance: Button
-    private lateinit var llMovements: LinearLayout
-
-    private var lastBalanceCents: Long = 0L
-    private var hideBalance: Boolean = false
-
+    private lateinit var tvTotal: TextView
+    private lateinit var llContent: LinearLayout
+    private lateinit var tabInicio: TextView
+    private lateinit var tabMovs: TextView
+    private lateinit var tabServ: TextView
+    private var balanceCents = 0L
+    private var hideBalance = false
+    private var currentTab = 0
+    private var lastMovs = JSONArray()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ApiClient.init(applicationContext)
         setContentView(R.layout.activity_home)
-
-        tvUserName = findViewById(R.id.tvUserName)
-        tvBalance = findViewById(R.id.tvBalance)
-        btnToggleBalance = findViewById(R.id.btnToggleBalance)
-        llMovements = findViewById(R.id.llMovements)
-
-        btnToggleBalance.setOnClickListener {
-            hideBalance = !hideBalance
-            btnToggleBalance.text = if (hideBalance) "Mostrar" else "Ocultar"
-            renderBalance()
+        tvUserName = findViewById(R.id.tvUserName); tvBalance = findViewById(R.id.tvBalance)
+        tvTotal = findViewById(R.id.tvTotal); llContent = findViewById(R.id.llContent)
+        tabInicio = findViewById(R.id.tabInicio); tabMovs = findViewById(R.id.tabMovs); tabServ = findViewById(R.id.tabServ)
+        findViewById<TextView>(R.id.btnToggleBalance).setOnClickListener { hideBalance = !hideBalance; renderBalance() }
+        findViewById<TextView>(R.id.btnRefresh).setOnClickListener { loadWallet() }
+        findViewById<Button>(R.id.btnDetail).setOnClickListener { selectTab(1) }
+        tabInicio.setOnClickListener { selectTab(0) }; tabMovs.setOnClickListener { selectTab(1) }; tabServ.setOnClickListener { selectTab(2) }
+        findViewById<Button>(R.id.btnFabSend).setOnClickListener {
+            AlertDialog.Builder(this).setTitle("¿Qué quieres hacer?")
+                .setItems(arrayOf("Enviar a Nequi", "Enviar a Llave Bre-B")) { _, i ->
+                    startActivity(Intent(this, SendActivity::class.java).putExtra("channel", if (i == 0) "nequi" else "key"))
+                }.show()
         }
-
-        findViewById<Button>(R.id.btnRefresh).setOnClickListener { loadWallet() }
-
-        findViewById<Button>(R.id.btnSendNequi).setOnClickListener {
-            startActivity(Intent(this, SendActivity::class.java).putExtra("channel", "nequi"))
-        }
-
-        findViewById<Button>(R.id.btnSendKey).setOnClickListener {
-            startActivity(Intent(this, SendActivity::class.java).putExtra("channel", "key"))
-        }
+        renderTab()
     }
-
-    override fun onResume() {
-        super.onResume()
-        loadWallet()
-    }
-
+    override fun onResume() { super.onResume(); loadWallet() }
     private fun renderBalance() {
-        tvBalance.text = if (hideBalance) "$ ••••••" else ApiClient.formatCop(lastBalanceCents)
+        val txt = if (hideBalance) "$ ••••••" else ApiClient.formatCop(balanceCents)
+        tvBalance.text = txt; tvTotal.text = "Total $txt"
     }
-
+    private fun selectTab(tab: Int) {
+        currentTab = tab
+        listOf(tabInicio, tabMovs, tabServ).forEachIndexed { i, tv ->
+            tv.setBackgroundResource(if (i == tab) R.drawable.bg_tab_active else 0)
+            tv.setTextColor(Color.parseColor(if (i == tab) "#200020" else "#6B5E75"))
+        }
+        renderTab()
+    }
     private fun loadWallet() {
-        tvBalance.text = "Cargando..."
-        ApiClient.getWallet { res ->
-            runOnUiThread {
-                res.fold(
-                    onSuccess = { raw ->
-                        try {
-                            val obj = JSONObject(raw)
-                            val user = obj.optJSONObject("user")
-                            val name = user?.optString("name", "")?.ifBlank { obj.optString("name", "Hola") }
-                                ?: obj.optString("name", "Hola")
-                            tvUserName.text = "Hola, $name"
-
-                            lastBalanceCents = when {
-                                obj.has("availableCents") -> obj.optLong("availableCents", 0L)
-                                obj.has("balanceCents") -> obj.optLong("balanceCents", 0L)
-                                user != null && user.has("balanceCents") -> user.optLong("balanceCents", 0L)
-                                else -> 0L
-                            }
-                            renderBalance()
-
-                            val movs = obj.optJSONArray("movements") ?: JSONArray()
-                            renderMovements(movs)
-                        } catch (e: Exception) {
-                            tvBalance.text = "Error JSON"
-                        }
-                    },
-                    onFailure = {
-                        tvBalance.text = "Sin conexión"
-                    }
-                )
-            }
-        }
+        ApiClient.getWallet { res -> runOnUiThread { res.fold(onSuccess = { raw -> try {
+            val o = JSONObject(raw); val u = o.optJSONObject("user")
+            tvUserName.text = listOf(u?.optString("name", "") ?: "", u?.optString("firstName", "") ?: "", o.optString("name", "")).firstOrNull { it.isNotBlank() && !it.equals("Hola", true) } ?: "Usuario"
+            balanceCents = when { o.has("availableCents") -> o.optLong("availableCents", 0L); o.has("balanceCents") -> o.optLong("balanceCents", 0L); u != null && u.has("balanceCents") -> u.optLong("balanceCents", 0L); else -> 0L }
+            lastMovs = o.optJSONArray("movements") ?: JSONArray(); renderBalance(); if (currentTab == 1) renderTab()
+        } catch (_: Exception) {} }, onFailure = {}) } }
     }
-
-    private fun renderMovements(movs: JSONArray) {
-        llMovements.removeAllViews()
-        if (movs.length() == 0) {
-            val empty = TextView(this).apply {
-                text = "Aún no tienes movimientos"
-                setTextColor(Color.parseColor("#666666"))
-                setPadding(16, 24, 16, 24)
-            }
-            llMovements.addView(empty)
-            return
+    private fun renderTab() {
+        llContent.removeAllViews()
+        if (currentTab == 1) { renderMovs(); return }
+        addBanners(); addSection("Sugeridos Nequi", listOf("Paypal", "Tigo", "Crédito", "WOM", "Bre-B", "Bolsillos", "Colchón"))
+        addSection("♡  Tus favoritos", listOf("Negocios", "Tigo", "Tarjeta", "Crédito", "Bolsillos"))
+    }
+    private fun addBanners() {
+        val hs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(40, 0, 40, 24) }
+        listOf("Tu iPhone ahora es tu tarjeta" to "Actualiza tu app y actívala", "Organiza tu plata" to "En Nequi te ayudamos a lograrlo", "App Nequi Negocios" to "Cobra fácil y vende más").forEach { (t, s) ->
+            val card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.bg_banner_card); setPadding(40, 36, 40, 36); layoutParams = LinearLayout.LayoutParams(780, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = 28 } }
+            card.addView(TextView(this).apply { text = t; setTextColor(Color.parseColor("#200020")); textSize = 16f; setTypeface(null, Typeface.BOLD) })
+            card.addView(TextView(this).apply { text = s; setTextColor(Color.parseColor("#4A3F55")); textSize = 13f; setPadding(0, 12, 0, 0) })
+            row.addView(card)
         }
-        val limit = minOf(movs.length(), 25)
-        for (i in 0 until limit) {
-            val mv = movs.optJSONObject(i) ?: continue
-            val kind = mv.optString("kind", "outgoing")
-            val amountCents = mv.optLong("amountCents", 0L)
-            val counterpart = mv.optString("recipientName", mv.optString("counterpart", "Movimiento"))
-            val date = mv.optString("createdAt", "").take(16).replace("T", " ")
-            val sign = if (kind == "incoming") "+" else "-"
-
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setBackgroundResource(R.drawable.bg_card_white)
-                setPadding(36, 28, 36, 28)
-                val lp = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-                lp.bottomMargin = 20
-                layoutParams = lp
-                setOnClickListener {
-                    startActivity(
-                        Intent(this@HomeActivity, ReceiptActivity::class.java)
-                            .putExtra("movement_json", mv.toString())
-                    )
-                }
-            }
-
-            val tvTitle = TextView(this).apply {
-                text = counterpart
-                setTextColor(Color.parseColor("#200020"))
-                textSize = 15f
-                setTypeface(null, android.graphics.Typeface.BOLD)
-            }
-            val tvSub = TextView(this).apply {
-                text = "$sign ${ApiClient.formatCop(amountCents)}  •  $date"
-                setTextColor(if (kind == "incoming") Color.parseColor("#0A8754") else Color.parseColor("#DA0081"))
-                textSize = 14f
-            }
-            card.addView(tvTitle)
-            card.addView(tvSub)
-            llMovements.addView(card)
+        hs.addView(row); llContent.addView(hs)
+    }
+    private fun addSection(title: String, items: List<String>) {
+        llContent.addView(TextView(this).apply { text = title; setTextColor(Color.parseColor("#200020")); textSize = 16f; setPadding(44, 24, 44, 16) })
+        val hs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(40, 0, 40, 16) }
+        items.forEach { label ->
+            val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; layoutParams = LinearLayout.LayoutParams(210, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = 20 }; setOnClickListener { if (label == "Bre-B") startActivity(Intent(this@HomeActivity, SendActivity::class.java).putExtra("channel", "key")) } }
+            col.addView(TextView(this).apply { text = label.take(5); gravity = Gravity.CENTER; setBackgroundResource(R.drawable.bg_tile_white); setTextColor(Color.parseColor("#200020")); textSize = 13f; setTypeface(null, Typeface.BOLD); layoutParams = LinearLayout.LayoutParams(180, 180) })
+            col.addView(TextView(this).apply { text = label; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#200020")); textSize = 12f; setPadding(0, 12, 0, 0) })
+            row.addView(col)
+        }
+        hs.addView(row); llContent.addView(hs)
+    }
+    private fun renderMovs() {
+        llContent.addView(TextView(this).apply { text = "Movimientos recientes"; setTextColor(Color.parseColor("#200020")); textSize = 16f; setTypeface(null, Typeface.BOLD); setPadding(44, 8, 44, 16) })
+        for (i in 0 until minOf(lastMovs.length(), 25)) {
+            val mv = lastMovs.optJSONObject(i) ?: continue; val inc = mv.optString("kind", "outgoing") == "incoming"
+            val card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.bg_tile_white); setPadding(36, 26, 36, 26); layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(40, 0, 40, 18) }; setOnClickListener { startActivity(Intent(this@HomeActivity, ReceiptActivity::class.java).putExtra("movement_json", mv.toString())) } }
+            card.addView(TextView(this).apply { text = mv.optString("recipientName", mv.optString("counterpart", "Movimiento")); setTextColor(Color.parseColor("#200020")); textSize = 15f; setTypeface(null, Typeface.BOLD) })
+            card.addView(TextView(this).apply { text = "${if (inc) "+" else "-"} ${ApiClient.formatCop(mv.optLong("amountCents", 0L))}  •  ${mv.optString("createdAt", "").take(16).replace("T", " ")}"; setTextColor(Color.parseColor(if (inc) "#0A8754" else "#DA0081")); textSize = 14f })
+            llContent.addView(card)
         }
     }
 }
