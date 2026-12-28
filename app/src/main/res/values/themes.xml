@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.NequiNative" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#DA0081</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#200020</item>
+        <item name="android:statusBarColor">#200020</item>
+        <item name="android:navigationBarColor">#200020</item>
+    </style>
+</resources>
