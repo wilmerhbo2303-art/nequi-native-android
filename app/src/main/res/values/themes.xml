@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.NequiNative" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="colorPrimary">#200020</item>
-        <item name="colorPrimaryDark">#200020</item>
-        <item name="android:statusBarColor">#200020</item>
+        <item name="colorPrimary">#FFFFFF</item>
+        <item name="colorPrimaryDark">#FFFFFF</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
         <item name="android:navigationBarColor">#FFFFFF</item>
     </style>
 </resources>

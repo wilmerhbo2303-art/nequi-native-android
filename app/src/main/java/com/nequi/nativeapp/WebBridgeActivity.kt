@@ -127,7 +127,7 @@ class WebBridgeActivity : AppCompatActivity() {
                 val openIntent = Intent(this@WebBridgeActivity, WebBridgeActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP }
                 val pi = PendingIntent.getActivity(this@WebBridgeActivity, 0, openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                 val n = NotificationCompat.Builder(this@WebBridgeActivity, channelId)
-                    .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(title).setContentText(body)
+                    .setSmallIcon(applicationInfo.icon).setContentTitle(title).setContentText(body)
                     .setContentIntent(pi).setPriority(NotificationCompat.PRIORITY_DEFAULT).setAutoCancel(true).build()
                 NotificationManagerCompat.from(this@WebBridgeActivity).notify((System.currentTimeMillis() % 100000).toInt(), n)
             }
