@@ -44,7 +44,17 @@ class WebBridgeActivity : AppCompatActivity() {
         webView.addJavascriptInterface(bridge, "NativeBridge")
         webView.addJavascriptInterface(bridge, "AndroidBridge")
         webView.webViewClient = object : WebViewClient() {
-            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean {
+                        if (handleExternalScheme(view, request?.url?.toString())) return true
+                        return false
+                    }
+
+                    override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+                        if (handleExternalScheme(view, url)) return true
+                        return false
+                    }
+
+                    override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
                 return super.shouldInterceptRequest(view, request)
             }
             override fun onPageFinished(view: WebView?, url: String?) {
@@ -60,7 +70,51 @@ class WebBridgeActivity : AppCompatActivity() {
         }
         webView.loadUrl("https://satanapk.vercel.app")
     }
-    inner class Bridge {
+    
+    private fun handleExternalScheme(view: android.webkit.WebView?, rawUrl: String?): Boolean {
+        val url = rawUrl?.trim().orEmpty()
+        if (url.isEmpty()) return false
+        val uri = try { android.net.Uri.parse(url) } catch (_: Exception) { return false }
+        val scheme = uri.scheme?.lowercase().orEmpty()
+        val host = uri.host?.lowercase().orEmpty()
+        val isTelegram = scheme == "tg" || host == "t.me" || host == "www.t.me" ||
+            host == "telegram.me" || host == "www.telegram.me" || host == "telegram.dog"
+        val isIntent = scheme == "intent"
+        if (!isTelegram && !isIntent) return false
+
+        val ctx = view?.context ?: this
+        return try {
+            val intent = if (isIntent) {
+                android.content.Intent.parseUri(url, android.content.Intent.URI_INTENT_SCHEME).apply {
+                    addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+                    addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            } else {
+                android.content.Intent(android.content.Intent.ACTION_VIEW, uri).apply {
+                    addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            }
+            ctx.startActivity(intent)
+            true
+        } catch (_: Exception) {
+            if (isTelegram && scheme == "tg") {
+                val domain = uri.getQueryParameter("domain")
+                if (!domain.isNullOrBlank()) {
+                    return try {
+                        val fallback = android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://t.me/$domain")
+                        ).apply { addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK) }
+                        ctx.startActivity(fallback)
+                        true
+                    } catch (_: Exception) { false }
+                }
+            }
+            false
+        }
+    }
+
+inner class Bridge {
         @JavascriptInterface
         fun postMessage(raw: String) {
             runOnUiThread {
